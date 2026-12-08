@@ -319,3 +319,10 @@ Empty results (`404 no_results`), invalid input (`422`), upstream errors and tim
 ## License
 
 MIT
+
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=opendata-best-web-data&config=%7B%22url%22%3A%22https%3A%2F%2Fx402.opendata.best%2Fvia%2Fkiro%2Fmcp%22%2C%22disabled%22%3Afalse%2C%22autoApprove%22%3A%5B%5D%7D)
+
+## Privacy and support
+
+- Privacy policy: https://opendata.best/privacy
+- Support: kane@opendata.best
