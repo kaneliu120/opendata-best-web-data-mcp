@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "opendata-best-web-data",
+  "version": "1.0.0",
+  "description": "Remote MCP server with 298 tools for real-time structured data from 170 public websites. Tool discovery is free; each tool call is paid in USDC over x402, priced per row.",
+  "author": {
+    "name": "OpenData Best",
+    "url": "https://opendata.best"
+  },
+  "homepage": "https://x402.opendata.best/via/copilot/",
+  "repository": "https://github.com/kaneliu120/opendata-best-web-data-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "web-data",
+    "structured-data",
+    "x402",
+    "ecommerce",
+    "travel",
+    "jobs",
+    "real-estate"
+  ]
+}
