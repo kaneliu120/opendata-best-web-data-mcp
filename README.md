@@ -1,7 +1,7 @@
 # OpenData Best — Web Data MCP (x402)
 
 Live public web data as structured rows for AI agents, over a remote MCP server.
-Each tool call is paid per delivered row in USDC with x402 v2. Empty results and errors are never charged.
+Each call is paid in USDC via x402, priced per row; empty results and errors are not charged.
 
 - **MCP server URL:** `https://x402.opendata.best/via/mcpso/mcp`
 - **Transport:** Streamable HTTP, stateless (MCP `2025-06-18` and `2026-07-28`)
@@ -34,8 +34,8 @@ Paid calls need an x402-capable client or wallet (USDC on Base, Polygon, Arbitru
 
 ## Pricing
 
-Price is per delivered row and shown in every `402` quote. Set `maxResults` to cap the rows (and the cost) of a call.
-Empty results (`404 no_results`), invalid input (`422`), upstream errors (`502`) and timeouts (`504`) are not charged.
+Each call is paid in USDC via x402, priced per row; empty results and errors are not charged. Every `402` quote shows the price. Set `maxResults` to cap the rows (and the cost) of a call.
+Empty results (`404 no_results`), invalid input (`422`), upstream errors and timeouts (`503`, see `error.code`) are not charged.
 
 ## Catalog
 
