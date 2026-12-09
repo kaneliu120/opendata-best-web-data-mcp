@@ -1,4 +1,4 @@
-# OpenData Best Web Data (Copilot plugin)
+# OpenData Shop Web Data (Copilot plugin)
 
 This plugin adds one remote MCP server to GitHub Copilot. It has no skills, hooks or local code.
 
@@ -8,7 +8,7 @@ This plugin adds one remote MCP server to GitHub Copilot. It has no skills, hook
 
 ## Paying for tool calls
 
-Each tool call is paid in USDC over [x402](https://docs.x402.org), priced per row. An unpaid call returns an x402 payment quote instead of data. To complete paid calls, Copilot needs an x402-capable client or wallet; without one you can still list the tools and see quotes. Use `maxResults` to limit the rows, and the cost, of a call.
+Each tool call is paid in USDC over [x402](https://docs.x402.org), priced per row. An unpaid call returns an x402 payment quote instead of data. Copilot cannot sign x402 payments itself, so in Copilot you can list the tools and see quotes; to get rows, use a client that holds a wallet (see [How to pay](../../README.md#how-to-pay)). Each tool has a price per row; with the `upto` scheme you pay only for delivered rows. Set `maxResults` to the rows you need: it caps the quote.
 
 ## Links
 
@@ -16,4 +16,4 @@ Each tool call is paid in USDC over [x402](https://docs.x402.org), priced per ro
 - llms.txt: `https://x402.opendata.best/via/copilot/llms.txt`
 - Source catalog: see the [repository README](../../README.md)
 
-Maintained by OpenData Best. License: MIT.
+Maintained by OpenData Shop. License: MIT.

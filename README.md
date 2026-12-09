@@ -1,13 +1,15 @@
-# OpenData Best — Web Data MCP (x402)
+# OpenData Shop — Web Data MCP (x402)
 
 Live public web data as structured rows for AI agents, over a remote MCP server.
-Each call is paid in USDC via x402, priced per row; empty results and errors are not charged.
+Every source is priced per row in USDC and paid with x402. Empty results and errors are not charged.
 
-- **MCP server URL:** `https://x402.opendata.best/via/mcpso/mcp`
+- **MCP server URL (all sources):** `https://x402.opendata.best/via/mcpso/mcp`
+- **One source per server:** `https://x402.opendata.best/s/<slug>/mcp` (for example `https://x402.opendata.best/s/github-com/mcp`). Use this when your client struggles with a long tool list.
 - **Transport:** Streamable HTTP, stateless (MCP `2025-06-18` and `2026-07-28`)
-- **Accounts / API keys:** none. Discovery (`initialize`, `tools/list`) is free; paid tools return an x402 `402` quote that your agent's wallet signs.
+- **Accounts / API keys:** none. Discovery (`initialize`, `tools/list`) is free; a paid tool call first returns an x402 quote that your wallet signs (see [How to pay](#how-to-pay)).
 - **OpenAPI:** `https://x402.opendata.best/via/mcpso/openapi.json`
 - **llms.txt:** `https://x402.opendata.best/via/mcpso/llms.txt`
+- **Prefer an account instead of a wallet?** Use the OpenData Shop AI gateway at `https://ai.opendata.best/mcp`.
 
 ## Connect
 
@@ -30,13 +32,156 @@ Any MCP client (`mcp.json`):
 }
 ```
 
-Paid calls need an x402-capable client or wallet (USDC on Base, Polygon, Arbitrum, Monad, World Chain or Solana).
+Claude Code, Cursor and most chat apps can list the tools and read the price quote, but they cannot sign an x402 payment, so a paid call stops at the quote. To get rows you need a client that holds a wallet, such as the scripts in [How to pay](#how-to-pay), or an x402-capable agent wallet. Payments are in USDC on Base, Polygon, Arbitrum, Monad, World Chain or Solana.
+
+## How to pay
+
+A paid tool call works like this:
+
+1. Call the tool without payment. The server answers with an error result whose content is the x402 quote (`x402Version`, `resource`, `accepts[]`). Each entry in `accepts` is one way to pay: `scheme` (`upto` or `exact`), `network`, `asset` (USDC) and `amount` in USDC base units (6 decimals, so `2000` = $0.002).
+2. Sign one of the `accepts` entries with your wallet and call the same tool again with the same arguments, putting the signed payment in the request's `_meta["x402/payment"]`.
+3. The result carries the rows and the settlement receipt in `_meta["x402/payment-response"]`.
+
+Use the `upto` scheme when you can. With `upto` you sign the quoted maximum and are charged only for the rows actually delivered. With `exact` you pay the full quote even when fewer rows come back. `upto` uses Permit2, so the paying wallet needs a one-time USDC approval for the Permit2 contract; if it has none, pay with `exact`.
+
+Set `maxResults` to the number of rows you actually want: it sets both the quote and the most you can be charged.
+
+The two scripts below do the whole flow with the official x402 SDKs. They read the private key from the `EVM_PRIVATE_KEY` environment variable; never put a key in code or in an MCP client config. Run them with `QUOTE_ONLY=1` first to see the quote without signing anything.
+
+### Python
+
+```bash
+pip install "x402[mcp,evm]" eth-account
+QUOTE_ONLY=1 python pay_mcp.py
+EVM_PRIVATE_KEY=0x... python pay_mcp.py
+```
+
+```python"""Pay for one OpenData Shop MCP tool call with x402 (Python).
+
+pip install "x402[mcp,evm]" eth-account
+EVM_PRIVATE_KEY=0x... python pay_mcp.py
+Set QUOTE_ONLY=1 to print the 402 quote without signing anything.
+"""
+import asyncio
+import os
+
+from eth_account import Account
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+from x402 import x402Client
+from x402.mcp import x402MCPSession
+from x402.mechanisms.evm import EthAccountSigner
+from x402.mechanisms.evm.exact import ExactEvmClientScheme
+from x402.mechanisms.evm.upto import UptoEvmClientScheme
+
+# One source per server keeps the tool list short: /s/<slug>/mcp
+URL = "https://x402.opendata.best/s/github-com/mcp"
+TOOL = "github_com__search"
+ARGS = {"query": "x402 mcp", "searchType": "repositories", "maxResults": 1}
+
+
+async def main() -> None:
+    quote_only = os.environ.get("QUOTE_ONLY") == "1"
+    key = os.environ.get("EVM_PRIVATE_KEY") or Account.create().key.hex()
+    signer = EthAccountSigner(Account.from_key(key))
+
+    payments = x402Client().set_spend_controls({"max_amount_per_payment": "$0.05"})
+    # upto first: you sign the quoted maximum, then pay only for delivered rows.
+    payments.register("eip155:*", UptoEvmClientScheme(signer))
+    payments.register("eip155:*", ExactEvmClientScheme(signer))
+
+    async with streamablehttp_client(URL) as (read, write, _):
+        async with ClientSession(read, write) as session:
+            mcp = x402MCPSession(session, payments, auto_payment=not quote_only)
+            await mcp.initialize()
+            result = await mcp.call_tool(TOOL, ARGS)
+            # Quote only: the error text is the 402 quote (accepts[] with scheme, network, amount).
+            for item in result.content:
+                print(getattr(item, "text", item)[:3000])
+            if result.payment_response:
+                print("receipt:", result.payment_response.model_dump(by_alias=True, exclude_none=True))
+
+
+asyncio.run(main())
+```
+
+### TypeScript
+
+```bash
+npm install @x402/mcp @x402/evm @modelcontextprotocol/sdk viem tsx
+QUOTE_ONLY=1 npx tsx pay-mcp.ts
+EVM_PRIVATE_KEY=0x... npx tsx pay-mcp.ts
+```
+
+```typescript// Pay for one OpenData Shop MCP tool call with x402 (TypeScript).
+// npm install @x402/mcp @x402/evm @modelcontextprotocol/sdk viem
+// EVM_PRIVATE_KEY=0x... npx tsx pay-mcp.ts      (QUOTE_ONLY=1 prints the quote without paying)
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { createx402MCPClient } from "@x402/mcp";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { UptoEvmScheme } from "@x402/evm/upto/client";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+
+// One source per server keeps the tool list short: /s/<slug>/mcp
+const url = new URL("https://x402.opendata.best/s/github-com/mcp");
+const quoteOnly = process.env.QUOTE_ONLY === "1";
+const account = privateKeyToAccount(
+  (process.env.EVM_PRIVATE_KEY as `0x${string}` | undefined) ?? generatePrivateKey(),
+);
+
+const client = createx402MCPClient({
+  name: "opendata-example",
+  version: "1.0.0",
+  // upto first: you sign the quoted maximum, then pay only for delivered rows.
+  schemes: [
+    { network: "eip155:*", client: new UptoEvmScheme(account) },
+    { network: "eip155:*", client: new ExactEvmScheme(account) },
+  ],
+  autoPayment: true,
+  onPaymentRequested: async ({ paymentRequired }) => {
+    for (const a of paymentRequired.accepts) console.log(a.scheme, a.network, a.amount, "(USDC base units)");
+    return !quoteOnly; // false = do not sign
+  },
+});
+
+await client.connect(new StreamableHTTPClientTransport(url));
+try {
+  const result = await client.callTool("github_com__search", {
+    query: "x402 mcp",
+    searchType: "repositories",
+    maxResults: 1,
+  });
+  console.log(JSON.stringify(result.content).slice(0, 2000));
+  if (result.paymentResponse) console.log("receipt:", result.paymentResponse);
+} catch (err) {
+  if (!quoteOnly) throw err; // quote only: the denied payment ends the call here
+} finally {
+  await client.close();
+}
+```
+
+To call another source, change the URL to `https://x402.opendata.best/s/<slug>/mcp` and pick a tool name from `tools/list`. Tool names are `<slug with _ for ->__<endpoint>`, for example `github_com__search`.
 
 ## Pricing
 
-Each call is paid in USDC via x402, priced per row; empty results and errors are not charged. Every `402` quote shows the price. Set `maxResults` to cap the rows (and the cost) of a call.
-Empty results (`404 no_results`), invalid input (`422`), upstream errors and timeouts (`503`, see `error.code`) are not charged.
+Each tool has a price per row in USDC, shown in its description and in every quote. A quote covers inputs × `maxResults` rows (lookup tools that take IDs or URLs count one row per input), up to the tool's per-call cap, so the quote is that row count × the row price. With `upto` you pay only for delivered rows; with `exact` you pay the whole quote.
+Empty results (`404 no_results`), invalid input (`422`), upstream errors and timeouts (`503`, see `error.code`) are not charged. If a paid reply never arrives, repeat the same call with the same payment within 1 hour; a result already paid for comes back without a second charge.
 
+## Directory listings
+
+The same server is listed in several MCP directories. Each listing has its own URL so we can see which directory a user came from; all of them serve the same tools and prices.
+
+| Directory | MCP server URL |
+|---|---|
+| mcp.so | `https://x402.opendata.best/via/mcpso/mcp` |
+| Official MCP Registry (also used for Glama) | `https://x402.opendata.best/via/registry/mcp` |
+| GitHub Copilot / VS Code plugin | `https://x402.opendata.best/via/copilot/mcp` |
+| TensorBlock awesome-mcp-servers | `https://x402.opendata.best/via/tensorblock/mcp` |
+| MCP HQ | `https://x402.opendata.best/via/mcphq/mcp` |
+| Kiro | `https://x402.opendata.best/via/kiro/mcp` |
+| mcpservers.org | `https://x402.opendata.best/via/mcpservers/mcp` |
+
+MPP directories list the HTTP API instead of MCP: `https://x402.opendata.best/via/mpp-402index/openapi.json` (402index) and `https://x402.opendata.best/via/mpp-dev/openapi.json` (mpp.dev). The MPP view charges the full quote once a row is delivered, so set `maxResults` to the rows you need.
 ## Catalog
 
 170 sources and 298 paid endpoints (generated from `https://x402.opendata.best/via/mcpso/openapi.json`; the live tool list is authoritative).
