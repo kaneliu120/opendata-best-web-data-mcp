@@ -10,6 +10,7 @@ Every source is priced per row in USDC and paid with x402. Empty results and err
 - **OpenAPI:** `https://x402.opendata.best/via/mcpso/openapi.json`
 - **llms.txt:** `https://x402.opendata.best/via/mcpso/llms.txt`
 - **Prefer an account instead of a wallet?** Use the OpenData Shop AI gateway at `https://ai.opendata.best/mcp`.
+- **AI gateway, same x402 payment:** `https://ai.opendata.best/x402/mcp` takes x402 at the same per-row prices and adds nine sources this server does not carry (Allegro, Eventim, IndiaMART, Kompass, PedidosYa, Rappi, Realtor.ca, Target, Temu). It lists five entry tools (`list_categories`, `search_sources`, `describe_source`, `get_price_quote`, `run_extraction`); every endpoint as its own tool is at `https://ai.opendata.best/x402/mcp/full`.
 
 ## Connect
 
