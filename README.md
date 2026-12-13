@@ -185,7 +185,7 @@ The same server is listed in several MCP directories. Each listing has its own U
 MPP directories list the HTTP API instead of MCP: `https://x402.opendata.best/via/mpp-402index/openapi.json` (402index) and `https://x402.opendata.best/via/mpp-dev/openapi.json` (mpp.dev). The MPP view charges the full quote once a row is delivered, so set `maxResults` to the rows you need.
 ## Catalog
 
-170 sources and 298 paid endpoints (generated from `https://x402.opendata.best/via/mcpso/openapi.json`; the live tool list is authoritative).
+240+ sources and 475+ paid endpoints (generated from `https://x402.opendata.best/via/mcpso/openapi.json`; the live tool list is authoritative).
 
 ### Advertising
 

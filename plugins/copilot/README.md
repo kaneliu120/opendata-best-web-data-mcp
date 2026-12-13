@@ -3,7 +3,7 @@
 This plugin adds one remote MCP server to GitHub Copilot. It has no skills, hooks or local code.
 
 - **MCP server:** `https://x402.opendata.best/via/copilot/mcp` (streamable HTTP)
-- **What it returns:** real-time structured data from 170 public websites (ecommerce, travel, jobs, real estate, local business, food delivery, events), one JSON entity per row, through 298 tools.
+- **What it returns:** real-time structured data from 240+ public websites (ecommerce, travel, jobs, real estate, local business, food delivery, events), one JSON entity per row, through 298 tools.
 - **Accounts / API keys:** none. `initialize` and `tools/list` are free.
 
 ## Paying for tool calls
