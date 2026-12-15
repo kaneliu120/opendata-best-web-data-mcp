@@ -33,7 +33,7 @@ Any MCP client (`mcp.json`):
 }
 ```
 
-Claude Code, Cursor and most chat apps can list the tools and read the price quote, but they cannot sign an x402 payment, so a paid call stops at the quote. To get rows you need a client that holds a wallet, such as the scripts in [How to pay](#how-to-pay), or an x402-capable agent wallet. Payments are in USDC on Base, Polygon, Arbitrum, Monad, World Chain or Solana.
+Claude Code, Cursor and most chat apps can list the tools and read the price quote, but they cannot sign an x402 payment, so a paid call stops at the quote. To get rows you need a client that holds a wallet, such as the scripts in [How to pay](#how-to-pay), or an x402-capable agent wallet. Payments are in USDC on Base, Polygon, Arbitrum, Monad, World Chain, Solana or Incentiv; the HTTP API also accepts MPP.
 
 ## How to pay
 
@@ -185,7 +185,7 @@ The same server is listed in several MCP directories. Each listing has its own U
 MPP directories list the HTTP API instead of MCP: `https://x402.opendata.best/via/mpp-402index/openapi.json` (402index) and `https://x402.opendata.best/via/mpp-dev/openapi.json` (mpp.dev). The MPP view charges the full quote once a row is delivered, so set `maxResults` to the rows you need.
 ## Catalog
 
-240+ sources and 475+ paid endpoints (generated from `https://x402.opendata.best/via/mcpso/openapi.json`; the live tool list is authoritative).
+Generated from `https://x402.opendata.best/via/mcpso/openapi.json`. Sources are added over time, so the live tool list and that OpenAPI file are authoritative for current counts.
 
 ### Advertising
 
