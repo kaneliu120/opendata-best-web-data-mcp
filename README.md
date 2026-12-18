@@ -1,5 +1,7 @@
 # OpenData Shop — Web Data MCP (x402)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-kaneliu120-opendata-best-web-data-mcp-87d492b3/badge.svg)](https://www.tensorblock.co/mcp/servers/github-kaneliu120-opendata-best-web-data-mcp-87d492b3)
+
 Live public web data as structured rows for AI agents, over a remote MCP server.
 Every source is priced per row in USDC and paid with x402. Empty results and errors are not charged.
 
