@@ -43,7 +43,7 @@ A paid tool call works like this:
 2. Sign one of the `accepts` entries with your wallet and call the same tool again with the same arguments, putting the signed payment in the request's `_meta["x402/payment"]`.
 3. The result carries the rows and the settlement receipt in `_meta["x402/payment-response"]`.
 
-Use the `upto` scheme when you can. With `upto` you sign the quoted maximum and are charged only for the rows actually delivered. With `exact` you pay the full quote even when fewer rows come back. `upto` uses Permit2, so the paying wallet needs a one-time USDC approval for the Permit2 contract; if it has none, pay with `exact`.
+Use the `upto` scheme when you can. With `upto` you sign the quoted maximum and are charged only for the rows actually delivered. With `exact` you pay the full quote, also when the source simply has fewer rows than you asked for. An `exact` run that stops early (time limit or failure) with fewer rows than quoted costs nothing, and you keep its rows. `upto` uses Permit2, so the paying wallet needs a one-time USDC approval for the Permit2 contract; if it has none, pay with `exact`.
 
 Set `maxResults` to the number of rows you actually want: it sets both the quote and the most you can be charged.
 
@@ -165,7 +165,7 @@ To call another source, change the URL to `https://x402.opendata.best/s/<slug>/m
 
 ## Pricing
 
-Each tool has a price per row in USDC, shown in its description and in every quote. A quote covers inputs × `maxResults` rows (lookup tools that take IDs or URLs count one row per input), up to the tool's per-call cap, so the quote is that row count × the row price. With `upto` you pay only for delivered rows; with `exact` you pay the whole quote.
+Each tool has a price per row in USDC, shown in its description and in every quote. A quote covers inputs × `maxResults` rows (lookup tools that take IDs or URLs count one row per input), up to the tool's per-call cap, so the quote is that row count × the row price. With `upto` you pay only for delivered rows; with `exact` you pay the whole quote, or nothing if the run stops early with fewer rows than quoted.
 Empty results (`404 no_results`), invalid input (`422`), upstream errors and timeouts (`503`, see `error.code`) are not charged. If a paid reply never arrives, repeat the same call with the same payment within 1 hour; a result already paid for comes back without a second charge.
 
 ## Directory listings
@@ -182,7 +182,7 @@ The same server is listed in several MCP directories. Each listing has its own U
 | Kiro | `https://x402.opendata.best/via/kiro/mcp` |
 | mcpservers.org | `https://x402.opendata.best/via/mcpservers/mcp` |
 
-MPP directories list the HTTP API instead of MCP: `https://x402.opendata.best/via/mpp-402index/openapi.json` (402index) and `https://x402.opendata.best/via/mpp-dev/openapi.json` (mpp.dev). The MPP view charges the full quote once a row is delivered, so set `maxResults` to the rows you need.
+MPP directories list the HTTP API instead of MCP: `https://x402.opendata.best/via/mpp-402index/openapi.json` (402index) and `https://x402.opendata.best/via/mpp-dev/openapi.json` (mpp.dev). The MPP view charges the full quote once the run is complete with at least one row, also when the source has fewer rows, so set `maxResults` to the rows you need. A run that stops early (time limit or failure) with fewer rows than quoted costs nothing, and you keep its rows.
 ## Catalog
 
 Generated from `https://x402.opendata.best/via/mcpso/openapi.json`. Sources are added over time, so the live tool list and that OpenAPI file are authoritative for current counts.
